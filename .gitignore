@@ -9,3 +9,14 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Build
+node_modules/
+dist/
+
+# Ambiente
+.env
+.env.local
+
+# Tooling local
+.claude/
