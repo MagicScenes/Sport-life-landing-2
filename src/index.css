@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  DESIGN TOKENS — Academia Sport Life
+  ETAPA DE IDENTIDADE: substituir --brand-primary e --brand-accent
+  pelas duas cores dominantes extraídas do logo oficial (PNG ou
+  screenshot do Instagram @academiasportlifeof).
+  // CONFIRMAR COM CLIENTE: paleta final extraída do logo real
+*/
+:root {
+  --brand-primary: #16181d; /* Grafite Sport */
+  --brand-accent: #9be12b;  /* Verde Vital */
+  --surface: #f7f8f5;       /* Branco Quadra */
+  --muted: #6e737d;         /* Cinza Borracha */
+  --signal: #3ddc97;        /* Verde Sinal — apenas status */
+
+  /* Canais RGB das mesmas cores (necessários para os modificadores
+     de opacidade do Tailwind). Ao trocar a paleta, atualizar os pares. */
+  --brand-primary-rgb: 22 24 29;
+  --brand-accent-rgb: 155 225 43;
+  --surface-rgb: 247 248 245;
+  --muted-rgb: 110 115 125;
+  --signal-rgb: 61 220 151;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--brand-primary);
+  color: var(--brand-primary);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--brand-accent);
+  color: var(--brand-primary);
+}
+
+/* Cursor customizado: esconder o nativo apenas em ponteiro fino */
+@media (pointer: fine) {
+  body.custom-cursor,
+  body.custom-cursor a,
+  body.custom-cursor button {
+    cursor: none;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 3px;
+}
+
+/* Noise global 0.03 */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Linhas de quadra: demarcações de piso esportivo */
+.court-line {
+  position: absolute;
+  background: var(--brand-accent);
+  opacity: 0.12;
+  pointer-events: none;
+}
+.court-line-h { height: 2px; left: 0; right: 0; }
+.court-line-v { width: 2px; top: 0; bottom: 0; }
+
+/* Ticker infinito */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+/* Pulso do ponto de status */
+@keyframes status-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(61, 220, 151, 0.5); }
+  50% { box-shadow: 0 0 0 6px rgba(61, 220, 151, 0); }
+}
+.status-dot {
+  animation: status-pulse 2s ease-in-out infinite;
+}
+
+/* Onda do CTA WhatsApp */
+@keyframes wa-ring {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(1.7); opacity: 0; }
+}
+.wa-wave:hover .wa-ring-1,
+.wa-wave:focus-visible .wa-ring-1 {
+  animation: wa-ring 1.2s ease-out infinite;
+}
+.wa-wave:hover .wa-ring-2,
+.wa-wave:focus-visible .wa-ring-2 {
+  animation: wa-ring 1.2s ease-out 0.35s infinite;
+}
+
+/* Barra de avaliação dos depoimentos */
+.rating-bar {
+  height: 3px;
+  background: color-mix(in srgb, var(--muted) 25%, transparent);
+}
+.rating-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--brand-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  .status-dot { animation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
