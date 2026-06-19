@@ -4,22 +4,19 @@
 
 /*
   DESIGN TOKENS — Academia Sport Life
-  ETAPA DE IDENTIDADE: substituir --brand-primary e --brand-accent
-  pelas duas cores dominantes extraídas do logo oficial (PNG ou
-  screenshot do Instagram @academiasportlifeof).
-  // CONFIRMAR COM CLIENTE: paleta final extraída do logo real
+  Paleta extraída do logo oficial: vermelho + grafite/preto.
 */
 :root {
-  --brand-primary: #16181d; /* Grafite Sport */
-  --brand-accent: #9be12b;  /* Verde Vital */
+  --brand-primary: #16181d; /* Grafite Sport (preto do logo) */
+  --brand-accent: #e11d22;  /* Vermelho Sport (vermelho do logo) */
   --surface: #f7f8f5;       /* Branco Quadra */
   --muted: #6e737d;         /* Cinza Borracha */
-  --signal: #3ddc97;        /* Verde Sinal — apenas status */
+  --signal: #3ddc97;        /* Verde Sinal — apenas status "aberto" */
 
   /* Canais RGB das mesmas cores (necessários para os modificadores
      de opacidade do Tailwind). Ao trocar a paleta, atualizar os pares. */
   --brand-primary-rgb: 22 24 29;
-  --brand-accent-rgb: 155 225 43;
+  --brand-accent-rgb: 225 29 34;
   --surface-rgb: 247 248 245;
   --muted-rgb: 110 115 125;
   --signal-rgb: 61 220 151;

@@ -5,16 +5,19 @@ import { particleState } from './state'
 // ============================================================
 // SISTEMA "ENERGIA EM FORMA"
 // 8–12 mil partículas (4 mil no mobile) morfando entre:
-//   0 ANILHA  → 1 ONDA EKG → 2 ENXAME → 3 CORAÇÃO
-// progress/opacity são mutados por GSAP/ScrollTrigger fora daqui;
-// o loop de render apenas lê este estado (ver ./state.js).
+//   0 LOGO  → 1 ONDA EKG → 2 ENXAME → 3 CORAÇÃO
+// O estado inicial desenha a LOGO da academia (amostrada da
+// imagem em /logo-sportlife.png). progress/opacity são mutados
+// por GSAP/ScrollTrigger fora daqui; o loop de render apenas lê
+// este estado (ver ./state.js).
 // ============================================================
 
-const ACCENT = new THREE.Color('#9be12b')
+const ACCENT = new THREE.Color('#e11d22')
 
 // --- Geradores de alvos -------------------------------------
 
-// Anilha: disco com furo central e relevo sugerido por densidade
+// Anilha: disco com furo central — usado como fallback enquanto a
+// imagem da logo carrega (ou se o canvas 2D estiver indisponível)
 function genAnilha(count) {
   const arr = new Float32Array(count * 3)
   for (let i = 0; i < count; i++) {
@@ -27,6 +30,74 @@ function genAnilha(count) {
     arr[i * 3] = Math.cos(a) * r
     arr[i * 3 + 1] = Math.sin(a) * r
     arr[i * 3 + 2] = (Math.random() - 0.5) * 0.14
+  }
+  return arr
+}
+
+// Logo: amostra os pixels "tinta" (escuros) da imagem e distribui as
+// partículas sobre eles, centralizando e escalando para a largura alvo.
+// Retorna null se a imagem não puder ser lida (mantém o fallback).
+function sampleLogo(img, count, targetW) {
+  const W = 340
+  const H = Math.max(1, Math.round((W * img.height) / img.width))
+  const c = document.createElement('canvas')
+  c.width = W
+  c.height = H
+  const ctx = c.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return null
+  ctx.drawImage(img, 0, 0, W, H)
+  let data
+  try {
+    data = ctx.getImageData(0, 0, W, H).data
+  } catch {
+    return null // canvas "tainted": cai no fallback da anilha
+  }
+
+  // máscara de "tinta" (preto, cinza e vermelho do logo sobre o fundo claro)
+  let mask = new Uint8Array(W * H)
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4
+      if (data[i + 3] < 128) continue
+      const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255
+      if (lum < 0.58) mask[y * W + x] = 1
+    }
+  }
+
+  // contorno: mantém só os pixels de tinta que fazem fronteira com o fundo,
+  // para as partículas desenharem o CONTORNO das letras (ocas).
+  const ink = []
+  let minX = W, maxX = 0, minY = H, maxY = 0
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x
+      if (!mask[i]) continue
+      // pixel interior (todos os 4 vizinhos são tinta) → não é contorno
+      if (mask[i - 1] && mask[i + 1] && mask[i - W] && mask[i + W]) continue
+      ink.push(x, y)
+      if (x < minX) minX = x
+      if (x > maxX) maxX = x
+      if (y < minY) minY = y
+      if (y > maxY) maxY = y
+    }
+  }
+
+  const m = ink.length / 2
+  if (m < 50) return null
+
+  const bbW = Math.max(1, maxX - minX)
+  const cx = (minX + maxX) / 2
+  const cy = (minY + maxY) / 2
+  const scale = targetW / bbW
+
+  const arr = new Float32Array(count * 3)
+  for (let p = 0; p < count; p++) {
+    const k = ((Math.random() * m) | 0) * 2
+    const px = ink[k] + (Math.random() - 0.5) * 0.5
+    const py = ink[k + 1] + (Math.random() - 0.5) * 0.5
+    arr[p * 3] = (px - cx) * scale
+    arr[p * 3 + 1] = -(py - cy) * scale
+    arr[p * 3 + 2] = (Math.random() - 0.5) * 0.1
   }
   return arr
 }
@@ -82,6 +153,7 @@ function genHeart(count) {
 // --- Shaders -------------------------------------------------
 
 const VERT = /* glsl */ `
+attribute vec3 aLogo;
 attribute vec3 aWave;
 attribute vec3 aSwarm;
 attribute vec3 aHeart;
@@ -91,6 +163,7 @@ uniform float uTime;
 uniform float uBeat;
 uniform float uTurb;
 uniform float uSize;
+uniform float uIntro;
 varying float vRand;
 
 // Simplex noise 3D (Ashima Arts, MIT)
@@ -146,10 +219,13 @@ void main() {
   float t2 = smoothstep(d, 1.0 - d * 0.5, clamp(p - 1.0, 0.0, 1.0));
   float t3 = smoothstep(d, 1.0 - d * 0.5, clamp(p - 2.0, 0.0, 1.0));
 
-  // Estado 1 — anilha: borda vibra como energia escapando
+  // Estado 0a — anilha: borda vibra como energia escapando
   vec3 anilha = position;
   float r = length(position.xy);
   anilha.xy += normalize(position.xy + 0.0001) * step(1.0, r) * sin(uTime * 5.0 + aRand * 40.0) * 0.02;
+
+  // Intro: a anilha aparece e depois morfa para a LOGO (uIntro 0→1)
+  vec3 state0 = mix(anilha, aLogo, uIntro);
 
   // Estado 2 — onda EKG pulsando a 70 bpm
   vec3 wave = aWave;
@@ -167,7 +243,7 @@ void main() {
   // Estado 4 — coração pulsando devagar
   vec3 heart = aHeart * (1.0 + uBeat * 0.06);
 
-  vec3 pos = mix(anilha, wave, t1);
+  vec3 pos = mix(state0, wave, t1);
   pos = mix(pos, swarm, t2);
   pos = mix(pos, heart, t3);
 
@@ -212,7 +288,7 @@ export default function Particles() {
     }
 
     const isMobile = matchMedia('(max-width: 768px)').matches
-    const COUNT = isMobile ? 4000 : 10000
+    const COUNT = isMobile ? 6000 : 14000
 
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
     renderer.setSize(innerWidth, innerHeight)
@@ -223,7 +299,12 @@ export default function Particles() {
     camera.position.z = 5
 
     const geo = new THREE.BufferGeometry()
+    // position = ANILHA (estado-base mostrado primeiro)
     geo.setAttribute('position', new THREE.BufferAttribute(genAnilha(COUNT), 3))
+    // aLogo = LOGO da academia (carrega async; até lá repete a anilha,
+    // então a intro anilha→logo não distorce nada)
+    const logoAttr = new THREE.BufferAttribute(genAnilha(COUNT), 3)
+    geo.setAttribute('aLogo', logoAttr)
     geo.setAttribute('aWave', new THREE.BufferAttribute(genWave(COUNT), 3))
     geo.setAttribute('aSwarm', new THREE.BufferAttribute(genSwarm(COUNT), 3))
     geo.setAttribute('aHeart', new THREE.BufferAttribute(genHeart(COUNT), 3))
@@ -241,7 +322,8 @@ export default function Particles() {
         uTime: { value: 0 },
         uBeat: { value: 0 },
         uTurb: { value: 0 },
-        uSize: { value: isMobile ? 0.11 : 0.09 },
+        uIntro: { value: 0 },
+        uSize: { value: isMobile ? 0.095 : 0.075 },
         uColor: { value: ACCENT.clone() },
         uOpacity: { value: 1 },
       },
@@ -249,6 +331,20 @@ export default function Particles() {
 
     const points = new THREE.Points(geo, mat)
     scene.add(points)
+
+    // Carrega a LOGO no atributo aLogo. A intro (anilha→logo) só começa
+    // depois que a imagem chega E o hero aparece (particleState.heroReady).
+    let logoLoaded = false
+    const logo = new Image()
+    logo.onload = () => {
+      const pts = sampleLogo(logo, COUNT, isMobile ? 1.2 : 2.8)
+      if (pts) {
+        logoAttr.array.set(pts)
+        logoAttr.needsUpdate = true
+        logoLoaded = true
+      }
+    }
+    logo.src = '/sport-life-particles.jpg'
 
     // Mouse parallax leve (lerp 0.04)
     const mouse = { x: 0, y: 0 }
@@ -272,6 +368,7 @@ export default function Particles() {
 
     const clock = new THREE.Clock()
     let raf
+    let introStartT = null
     const tick = () => {
       raf = requestAnimationFrame(tick)
       if (!visible || particleState.opacity < 0.01) {
@@ -285,24 +382,34 @@ export default function Particles() {
       const phase = (t * 70) / 60
       const beat = Math.pow(Math.max(0, Math.sin(phase * Math.PI * 2)), 5)
 
+      // Intro anilha→logo: começa quando o hero aparece e a logo carregou
+      if (introStartT === null && s.heroReady && logoLoaded) introStartT = t
+      let intro = 0
+      if (introStartT !== null) {
+        const k = Math.min(1, Math.max(0, (t - introStartT - 0.35) / 1.5))
+        intro = k * k * (3 - 2 * k) // smoothstep
+      }
+
       mat.uniforms.uTime.value = t
       mat.uniforms.uProgress.value = s.progress
       mat.uniforms.uBeat.value = beat
       mat.uniforms.uTurb.value += (s.turb - mat.uniforms.uTurb.value) * 0.06
+      mat.uniforms.uIntro.value = intro
       mat.uniforms.uOpacity.value = s.opacity
       renderer.domElement.style.opacity = Math.min(1, s.opacity * 3)
 
-      // anilha à direita no hero (desktop), centra ao morfar
+      // anilha/logo à direita no hero (desktop), centra ao morfar
       const anilhaInf = Math.max(0, 1 - s.progress)
-      points.position.x = isMobile ? 0 : anilhaInf * 1.4
-      points.position.y = isMobile ? anilhaInf * 0.6 : 0
+      points.position.x = isMobile ? 0 : anilhaInf * 1.8
+      points.position.y = isMobile ? anilhaInf * 1.45 : 0
 
-      // rotação lenta da anilha em leve perspectiva;
-      // ao morfar para os outros estados, a rotação volta a zero
-      points.rotation.z += 0.0018 * anilhaInf
-      points.rotation.z += (0 - points.rotation.z) * 0.05 * (1 - anilhaInf)
-      points.rotation.x += ((-mouse.y * 0.12 + anilhaInf * 0.35) - points.rotation.x) * 0.04
-      points.rotation.y += ((mouse.x * 0.18) - points.rotation.y) * 0.04
+      // enquanto é anilha (intro<1) gira como disco; ao virar logo fica de
+      // frente. Ao morfar para wave/swarm/heart, a rotação relaxa a zero.
+      const spinF = (1 - intro) * anilhaInf
+      points.rotation.z += 0.02 * spinF
+      points.rotation.z += (0 - points.rotation.z) * 0.06 * (1 - spinF)
+      points.rotation.x += ((-mouse.y * 0.10 * anilhaInf + spinF * 0.3) - points.rotation.x) * 0.04
+      points.rotation.y += ((mouse.x * 0.14 * anilhaInf) - points.rotation.y) * 0.04
 
       renderer.render(scene, camera)
     }

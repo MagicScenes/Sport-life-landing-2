@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ESTRUTURA } from '../data'
 
-const PALAVRAS = ['musculação', 'funcional', 'jump', 'zumba']
+const PALAVRAS = ['musculação', 'força', 'avaliação', 'energia']
 
 // Linha de EKG com dois picos, desenhada por stroke-dashoffset
 const EKG_PATH =

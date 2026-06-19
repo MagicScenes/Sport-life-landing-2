@@ -50,8 +50,8 @@ export default function Hero({ loaded }) {
         </h1>
 
         <p className="hero-fade mt-6 max-w-xl text-base leading-relaxed text-surface/70 md:text-lg">
-          Musculação, funcional, jump e zumba em um só lugar, com avaliação
-          física e equipe presente. Das 05h às 22h, no Jardim Santo Amaro.
+          Musculação com ficha personalizada, avaliação física e equipe
+          presente o dia todo. Das 05h às 23h, no Jardim Santo Amaro.
         </p>
 
         <div className="hero-fade mt-8 flex flex-wrap items-center gap-4">

@@ -69,6 +69,8 @@ export default function App() {
   // Coreografia global: fundo claro/escuro + estados das partículas
   useEffect(() => {
     if (!loaded) return
+    // sinaliza às partículas que o hero está visível (dispara intro anilha→logo)
+    particleState.heroReady = true
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const ctx = gsap.context(() => {

@@ -1,9 +1,9 @@
 import { MapPin, Phone } from 'lucide-react'
 import useStatus from '../lib/useStatus'
-import { HORARIOS, EMPRESA } from '../data'
+import { HORARIOS, DIFERENCIAIS, EMPRESA } from '../data'
 
 const MAPS_QUERY = encodeURIComponent(
-  'Rua Rio Paraná, 201, Jardim Santo Amaro, Cambé - PR, 86185-300'
+  'R. Rio Paraná, 338 - Piso superior - Jardim Santo Amaro, Cambé - PR, 86185-300'
 )
 
 export default function Horarios() {
@@ -44,10 +44,14 @@ export default function Horarios() {
               ))}
             </tbody>
           </table>
-          {/* CONFIRMAR COM CLIENTE: horário de sábado */}
-          <p className="mt-3 font-mono text-[10px] tracking-wider text-muted/70">
-            * Horário de sábado em confirmação. Ligue antes de vir: {EMPRESA.telefone}
-          </p>
+          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
+            {DIFERENCIAIS.map((d) => (
+              <li key={d} className="flex items-center gap-2 font-mono text-[11px] tracking-[0.12em] text-muted">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]" aria-hidden="true" />
+                {d.toUpperCase()}
+              </li>
+            ))}
+          </ul>
 
           <div className="mt-10 space-y-4">
             <p className="flex items-start gap-3 text-sm text-brand">
@@ -71,7 +75,7 @@ export default function Horarios() {
 
         <div className="overflow-hidden rounded-xl border border-brand/10">
           <iframe
-            title="Mapa: Academia Sport Life, Rua Rio Paraná 201, Cambé PR"
+            title="Mapa: Academia Sport Life, Rua Rio Paraná 338, Cambé PR"
             src={`https://www.google.com/maps?q=${MAPS_QUERY}&output=embed`}
             className="h-full min-h-[420px] w-full"
             loading="lazy"

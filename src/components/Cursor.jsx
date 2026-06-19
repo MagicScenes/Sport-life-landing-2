@@ -63,7 +63,7 @@ export default function Cursor() {
           height: active ? 72 : 32,
           marginLeft: active ? -36 : -16,
           marginTop: active ? -36 : -16,
-          backgroundColor: active ? 'rgba(155, 225, 43, 0.9)' : 'transparent',
+          backgroundColor: active ? 'rgba(225, 29, 34, 0.9)' : 'transparent',
         }}
       >
         {label && (

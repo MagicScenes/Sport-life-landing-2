@@ -30,13 +30,12 @@ export default function Navbar() {
       }`}
     >
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-8">
-        <a
-          href="#hero"
-          className={`font-display text-xl tracking-wide transition-colors ${
-            scrolled && !open ? 'text-brand' : 'text-surface'
-          }`}
-        >
-          SPORT<span className="text-accent">LIFE</span>
+        <a href="#hero" aria-label="Academia Sport Life — início" className="flex items-center">
+          <img
+            src="/logo-sportlife.png"
+            alt="Academia Sport Life"
+            className="h-9 w-auto rounded-md md:h-10"
+          />
         </a>
 
         <ul className="hidden items-center gap-7 lg:flex">

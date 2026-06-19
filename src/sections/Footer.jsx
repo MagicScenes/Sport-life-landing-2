@@ -11,11 +11,13 @@ export default function Footer() {
     >
       <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-4">
         <div>
-          <p className="font-display text-3xl">
-            SPORT<span className="text-accent">LIFE</span>
-          </p>
-          <p className="mt-3 max-w-[24ch] text-sm text-surface/60">
-            Sua vida em movimento, todos os dias. A academia completa do
+          <img
+            src="/logo-sportlife.png"
+            alt="Academia Sport Life"
+            className="h-14 w-auto rounded-md"
+          />
+          <p className="mt-4 max-w-[24ch] text-sm text-surface/60">
+            Sua vida em movimento, todos os dias. A academia de musculação do
             Jardim Santo Amaro.
           </p>
         </div>
@@ -55,9 +57,13 @@ export default function Footer() {
         <div>
           <p className="font-mono text-[10px] tracking-[0.25em] text-surface/40">FUNCIONAMENTO</p>
           <p className="mt-4 font-mono text-xs leading-6 text-surface/70">
-            SEG–SEX · 05H–22H
+            SEG–QUI · 05H–23H
             <br />
-            SÁB · MANHÃ*
+            SEX · 05H–22H
+            <br />
+            SÁB · 08H–13H30
+            <br />
+            DOM · 09H–12H
           </p>
           <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-surface/15 px-3 py-1.5 font-mono text-[10px] tracking-[0.15em] text-surface/80">
             <span className={`status-dot h-1.5 w-1.5 rounded-full ${status.aberto ? 'bg-signal' : 'bg-surface/30'}`} />
